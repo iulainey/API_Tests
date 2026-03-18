@@ -1,0 +1,61 @@
+plugins {
+    id 'java'
+    id 'io.qameta.allure' version '3.0.2'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def allureVersion = "2.32.0"
+def selenideVersion = "7.15.0"
+def junitVersion = "5.10.2"
+
+allure {
+    version = allureVersion
+
+    adapter {
+        aspectjVersion = '1.9.22.1'
+        autoconfigure = true
+        aspectjWeaver = true
+
+        frameworks {
+            junit5 {
+                enabled = true
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation(
+            "com.codeborne:selenide:$selenideVersion",
+            "io.qameta.allure:allure-selenide:$allureVersion",
+            "org.junit.jupiter:junit-jupiter-api:$junitVersion",
+            "org.assertj:assertj-core:3.19.0",
+            "io.rest-assured:rest-assured:4.3.1",
+            "org.json:json:20210307",
+            "com.fasterxml.jackson.core:jackson-annotations:2.10.3",
+            "com.github.javafaker:javafaker:1.0.2"
+    )
+
+    testRuntimeOnly(
+            "org.junit.jupiter:junit-jupiter-engine:$junitVersion",
+            "org.slf4j:slf4j-simple:1.7.32"
+    )
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test) {
+    useJUnitPlatform()
+
+    testLogging {
+        lifecycle {
+            events "started", "skipped", "failed", "standard_error", "standard_out"
+            exceptionFormat "short"
+        }
+    }
+}
